@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --mission-bg: #090d16;
+}
+
+body {
+  background: radial-gradient(ellipse at top, #0f172a 0%, var(--mission-bg) 55%);
+  color: #e2e8f0;
+  min-height: 100vh;
+}
+
+@layer components {
+  .glass-card {
+    @apply rounded-xl border border-slate-700/40 bg-slate-900/40 backdrop-blur-md;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:opacity-40;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-700/60 bg-slate-900/50 p-2 text-slate-300 transition hover:border-slate-500 disabled:opacity-40;
+  }
+
+  .input-cell {
+    @apply rounded border border-slate-700/60 bg-slate-950/80 px-2 py-1 text-sm text-slate-100 outline-none focus:border-emerald-500/50;
+  }
+}
