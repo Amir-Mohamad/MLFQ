@@ -1,49 +1,36 @@
-# MLFQ CPU Scheduling Simulator
+# MLFQ Simulator
 
-Operating Systems course project — web simulator for the **Multi-Level Feedback Queue** scheduler (based on OSTEP).
+Web UI for the multi-level feedback queue scheduler we cover in Operating Systems (OSTEP Ch. 8). I built this to see demotions, priority boost, and preemption instead of only drawing timelines on paper.
 
-You can define processes, step through the schedule tick by tick, and compare MLFQ with FCFS, SJF, and Round Robin.
+Backend is Django — it runs the simulation and returns one JSON snapshot per clock tick. Frontend is Next.js + Tailwind; Framer Motion moves the process pills between queues when you step through time.
 
-## Setup
+## Run it
 
-Needs Python 3.11+ and Node.js 18+.
+Python 3.11+ and Node 18+.
 
 ```bash
 python run.py
 ```
 
-On Windows use `run.bat`; on Linux/macOS use `./run.sh`.
+Windows: `run.bat`. The script creates `backend/.venv`, runs migrations, and starts Django on :8000 and Next on :3000.
 
-- App: http://localhost:3000  
-- API: http://127.0.0.1:8000/api/
+http://localhost:3000 — UI  
+http://127.0.0.1:8000/api/ — API
 
-## MLFQ rules (summary)
+## Notes
 
-1. Higher priority queue runs first.  
-2. Same queue → round robin with that queue’s time quantum.  
-3. New processes start in the highest queue (unless you set another).  
-4. Using up the quantum demotes the process one level.  
-5. Every **S** time units, all processes move back to the top queue (anti-starvation).
-
-## API
-
-- `POST /api/simulator/run/` — run MLFQ, returns per-tick state and metrics  
-- `POST /api/simulator/compare/` — same workload on four algorithms  
-- `GET /api/simulator/presets/` — bundled demo workloads  
-
-## Project layout
-
-- `backend/` — Django + Django REST Framework, scheduling in `apps/simulator/services/`  
-- `frontend/` — Next.js (App Router), TypeScript, Tailwind  
+- Use the table to add processes (arrival, burst, optional starting queue). **Run Simulation** hits `POST /api/simulator/run/`.
+- **Compare Algorithms** sends the same workload through MLFQ, FCFS, SJF, and round robin (`POST /api/simulator/compare/`).
+- Demo workloads are hard-coded in `backend/apps/simulator/services/preset_seed.py`; list endpoint is `GET /api/simulator/presets/`.
+- Scheduler logic lives in `backend/apps/simulator/services/mlfq_engine.py` if you want to read the rules in code.
 
 ## Tests
 
 ```bash
 cd backend
-.venv\Scripts\python manage.py test    # Windows
-# source .venv/bin/activate && python manage.py test   # Linux/macOS
+python manage.py test
 ```
 
-## License
+(Use the venv python if `run.py` already created it.)
 
-MIT — see [LICENSE](LICENSE).
+MIT — see LICENSE.
