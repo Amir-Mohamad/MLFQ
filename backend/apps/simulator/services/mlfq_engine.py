@@ -225,7 +225,7 @@ def run_mlfq(
             enqueue(pid, p.queue_level)
             events.append(
                 {
-                    "badge": f"ARRIVAL: {pid} entered Q{p.queue_level}",
+                    "badge": f"{pid} arrived (Q{p.queue_level})",
                     "rule": "Rule 3",
                 }
             )
@@ -234,7 +234,7 @@ def run_mlfq(
                 if p.queue_level < rp.queue_level:
                     events.append(
                         {
-                            "badge": f"PREEMPTION: {pid} arrived in Q{p.queue_level}, preempting {running_pid} in Q{rp.queue_level}",
+                            "badge": f"Preemption: {pid} takes CPU from {running_pid}",
                             "rule": "Rule 1",
                         }
                     )
@@ -258,7 +258,7 @@ def run_mlfq(
                 processes[running_pid].quantum_used = 0
             events.append(
                 {
-                    "badge": "PRIORITY BOOST: All processes elevated to Q0",
+                    "badge": "Priority boost — all jobs moved to Q0",
                     "rule": "Rule 5",
                 }
             )
@@ -277,7 +277,7 @@ def run_mlfq(
                 if cp.queue_level < rp.queue_level:
                     events.append(
                         {
-                            "badge": f"PREEMPTION: {candidate} in Q{cp.queue_level} preempts {running_pid} in Q{rp.queue_level}",
+                            "badge": f"Preemption: {candidate} takes CPU from {running_pid}",
                             "rule": "Rule 1",
                         }
                     )
@@ -317,7 +317,7 @@ def run_mlfq(
                     "is_context_switch": True,
                 }
             )
-            events.append({"badge": "CONTEXT SWITCH: CPU overhead 1 tick", "rule": "Rule 1"})
+            events.append({"badge": "Context switch (1 tick)", "rule": "Rule 1"})
             ticks.append(
                 {
                     "time": time,
@@ -359,7 +359,7 @@ def run_mlfq(
                 running_pid = None
                 events.append(
                     {
-                        "badge": f"COMPLETED: {p.pid} finished execution",
+                        "badge": f"{p.pid} finished",
                         "rule": "Rule 2",
                     }
                 )
@@ -373,7 +373,7 @@ def run_mlfq(
                     running_pid = None
                     events.append(
                         {
-                            "badge": f"DEMOTION: {p.pid} exhausted quantum in Q{old_level} -> moved to Q{p.queue_level}",
+                            "badge": f"Demotion: {p.pid} Q{old_level} → Q{p.queue_level}",
                             "rule": "Rule 4",
                         }
                     )
@@ -381,12 +381,12 @@ def run_mlfq(
                     p.quantum_used = 0
                     events.append(
                         {
-                            "badge": f"QUANTUM RESET: {p.pid} at lowest queue Q{old_level} (FCFS)",
+                            "badge": f"{p.pid} hit quantum limit on Q{old_level} (lowest queue)",
                             "rule": "Rule 2",
                         }
                     )
         elif not events:
-            events.append({"badge": "IDLE: CPU idle", "rule": "Rule 1"})
+            events.append({"badge": "CPU idle", "rule": "Rule 1"})
 
         ticks.append(
             {

@@ -26,13 +26,13 @@ export function GanttChartTimeline({ blocks, currentTime, maxTime }: Props) {
   return (
     <div className="glass-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Gantt Timeline</h2>
+        <h2 className="text-sm font-medium text-slate-200">Gantt chart</h2>
         <button
           type="button"
           className="text-xs text-cyan-400 hover:underline"
           onClick={() => setColorByPid((v) => !v)}
         >
-          Color by {colorByPid ? "queue" : "PID"}
+          {colorByPid ? "Color: process" : "Color: queue"}
         </button>
       </div>
       <div className="overflow-x-auto pb-2">

@@ -44,7 +44,7 @@ export default function HomePage() {
       setResult(sim);
       setComparison(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Simulation failed");
+      setError(e instanceof Error ? e.message : "Could not run simulation");
     } finally {
       setLoading(false);
     }
@@ -59,7 +59,7 @@ export default function HomePage() {
       setResult(sim);
       setComparison(cmp);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Comparison failed");
+      setError(e instanceof Error ? e.message : "Compare request failed");
     } finally {
       setLoading(false);
     }
@@ -68,12 +68,8 @@ export default function HomePage() {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8">
       <header className="mb-8 text-center">
-        <h1 className="bg-gradient-to-r from-emerald-400 to-cyan-400 bg-clip-text text-3xl font-bold text-transparent md:text-4xl">
-          MLFQ CPU Simulator
-        </h1>
-        <p className="mt-2 text-slate-400">
-          Multi-level feedback queue — step through each time tick
-        </p>
+        <h1 className="text-3xl font-bold text-slate-100 md:text-4xl">MLFQ scheduler</h1>
+        <p className="mt-2 text-sm text-slate-400">OS homework — watch processes move between queues</p>
       </header>
 
       {error && (
@@ -85,11 +81,11 @@ export default function HomePage() {
       <div className="mb-4 flex flex-wrap justify-center gap-3">
         <button type="button" className="btn-primary gap-2" onClick={handleRun} disabled={loading}>
           <Activity className="h-4 w-4" />
-          Run Simulation
+          Run
         </button>
-        <button type="button" className="btn-ghost gap-2 border-cyan-600/40" onClick={handleCompare} disabled={loading}>
+        <button type="button" className="btn-ghost gap-2" onClick={handleCompare} disabled={loading}>
           <GitCompare className="h-4 w-4" />
-          Compare Algorithms
+          Compare with FCFS / SJF / RR
         </button>
         {result && (
           <>
@@ -99,7 +95,7 @@ export default function HomePage() {
             </button>
             <button type="button" className="btn-ghost gap-2" onClick={() => exportFullReport(result, comparison)}>
               <Download className="h-4 w-4" />
-              JSON Report
+              JSON
             </button>
           </>
         )}

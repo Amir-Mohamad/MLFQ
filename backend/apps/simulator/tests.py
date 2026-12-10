@@ -16,7 +16,7 @@ class MLFQEngineTests(SimpleTestCase):
         }
         processes = [{"pid": "P1", "arrival_time": 0, "burst_time": 5, "initial_queue": 0}]
         result = run_mlfq(config, processes)
-        demotions = [e for t in result["ticks"] for e in t["events"] if "DEMOTION" in e["badge"]]
+        demotions = [e for t in result["ticks"] for e in t["events"] if "Demotion" in e["badge"]]
         self.assertTrue(any("Rule 4" in e["rule"] for e in demotions))
         self.assertEqual(result["process_metrics"][0]["demotions_count"], 1)
 
@@ -29,7 +29,7 @@ class MLFQEngineTests(SimpleTestCase):
         }
         processes = [{"pid": "P1", "arrival_time": 0, "burst_time": 12, "initial_queue": 0}]
         result = run_mlfq(config, processes)
-        boosts = [e for t in result["ticks"] for e in t["events"] if "PRIORITY BOOST" in e["badge"]]
+        boosts = [e for t in result["ticks"] for e in t["events"] if "Priority boost" in e["badge"]]
         self.assertGreater(len(boosts), 0)
         self.assertEqual(boosts[0]["rule"], "Rule 5")
 
@@ -45,7 +45,7 @@ class MLFQEngineTests(SimpleTestCase):
             {"pid": "P2", "arrival_time": 1, "burst_time": 2, "initial_queue": 0},
         ]
         result = run_mlfq(config, processes)
-        preempt = [e for t in result["ticks"] for e in t["events"] if "PREEMPTION" in e["badge"]]
+        preempt = [e for t in result["ticks"] for e in t["events"] if "Preemption" in e["badge"]]
         self.assertGreater(len(preempt), 0)
 
     def test_metric_formulas(self):

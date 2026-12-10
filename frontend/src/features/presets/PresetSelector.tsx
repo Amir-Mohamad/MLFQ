@@ -24,10 +24,10 @@ export function PresetSelector({ onLoad }: Props) {
     <div className="glass-card p-4">
       <div className="mb-3 flex items-center gap-2">
         <BookOpen className="h-4 w-4 text-cyan-400" />
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Demo workloads</h2>
+        <h2 className="text-sm font-medium text-slate-200">Examples from class</h2>
       </div>
       {loading ? (
-        <p className="text-sm text-slate-500">Loading presets…</p>
+        <p className="text-sm text-slate-500">Loading…</p>
       ) : (
         <div className="flex flex-col gap-2">
           {presets.map((p) => (

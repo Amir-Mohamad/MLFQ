@@ -3,8 +3,8 @@
 PRESET_DEFINITIONS: list[dict] = [
     {
         "slug": "convoy-interactive",
-        "name": "Convoy Effect vs. Interactive Jobs",
-        "description": "One CPU-bound job (18) at t=0, three short interactive jobs at t=1,2,3.",
+        "name": "Long job + short jobs",
+        "description": "P1 runs 18 ticks; P2–P4 show up later with burst 2.",
         "sort_order": 1,
         "config_json": {
             "num_queues": 3,
@@ -21,8 +21,8 @@ PRESET_DEFINITIONS: list[dict] = [
     },
     {
         "slug": "starvation-boost",
-        "name": "Starvation & Priority Boost Rescue",
-        "description": "Heavy job demoted to Q2; boost at t=12 rescues starvation.",
+        "name": "Starvation + boost",
+        "description": "Big P1 gets stuck low; boost every 12 ticks.",
         "sort_order": 2,
         "config_json": {
             "num_queues": 3,
@@ -39,8 +39,8 @@ PRESET_DEFINITIONS: list[dict] = [
     },
     {
         "slug": "cascading-demotion",
-        "name": "Cascading Multi-Tier Demotion",
-        "description": "Four jobs stepping down Q0 -> Q1 -> Q2.",
+        "name": "Demotions",
+        "description": "Four processes, boost off — watch Q0→Q1→Q2.",
         "sort_order": 3,
         "config_json": {
             "num_queues": 3,
@@ -57,8 +57,8 @@ PRESET_DEFINITIONS: list[dict] = [
     },
     {
         "slug": "mixed-initial-priorities",
-        "name": "Mixed Initial Priorities",
-        "description": "Jobs starting at High, Medium, and Low queues.",
+        "name": "Different starting queues",
+        "description": "Some jobs don't all start in Q0.",
         "sort_order": 4,
         "config_json": {
             "num_queues": 3,
@@ -75,8 +75,8 @@ PRESET_DEFINITIONS: list[dict] = [
     },
     {
         "slug": "stress-8-process",
-        "name": "Stress Workload (8 Processes)",
-        "description": "Complex overlapping arrivals for benchmark comparison.",
+        "name": "8 processes",
+        "description": "Messy arrivals — good for clicking compare.",
         "sort_order": 5,
         "config_json": {
             "num_queues": 3,

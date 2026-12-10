@@ -39,7 +39,7 @@ export function ProcessTableEditor({ processes, numQueues, onChange }: Props) {
   return (
     <div className="glass-card p-4">
       <div className="mb-3 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Process Workload</h2>
+        <h2 className="text-sm font-medium text-slate-200">Processes</h2>
         <div className="flex gap-2">
           <button type="button" onClick={randomize} className="btn-ghost" aria-label="Randomize">
             <Dice5 className="h-4 w-4" />

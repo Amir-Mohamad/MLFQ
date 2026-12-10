@@ -71,7 +71,7 @@ export function PlaybackControls({
         className="w-full accent-emerald-500"
       />
       <p className="mt-1 text-center font-mono text-xs text-slate-400">
-        Tick {tickIndex} / {maxTick}
+        Step {tickIndex} of {maxTick}
       </p>
     </div>
   );

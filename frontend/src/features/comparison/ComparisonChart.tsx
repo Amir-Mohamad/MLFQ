@@ -11,13 +11,13 @@ const KEYS = [
   { key: "mlfq" as const, label: "MLFQ", color: "#10B981" },
   { key: "fcfs" as const, label: "FCFS", color: "#64748b" },
   { key: "sjf" as const, label: "SJF", color: "#06B6D4" },
-  { key: "round_robin" as const, label: "Round Robin", color: "#F59E0B" },
+  { key: "round_robin" as const, label: "RR", color: "#F59E0B" },
 ];
 
 export function ComparisonChart({ data }: Props) {
   if (!data) {
     return (
-      <div className="glass-card p-4 text-sm text-slate-500">Run comparison to benchmark algorithms.</div>
+      <div className="glass-card p-4 text-sm text-slate-500">Press compare to see average wait times side by side.</div>
     );
   }
 
@@ -25,9 +25,7 @@ export function ComparisonChart({ data }: Props) {
 
   return (
     <div className="glass-card p-4">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">
-        Algorithm Comparison
-      </h2>
+      <h2 className="mb-4 text-sm font-medium text-slate-200">Same input, different schedulers</h2>
       <div className="space-y-4">
         {KEYS.map(({ key, label, color }) => {
           const m = data[key].summary_metrics;

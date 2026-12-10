@@ -10,19 +10,19 @@ interface Props {
 export function MetricsDashboard({ summary, processes }: Props) {
   if (!summary) {
     return (
-      <div className="glass-card p-4 text-sm text-slate-500">Metrics appear after simulation completes.</div>
+      <div className="glass-card p-4 text-sm text-slate-500">Stats show up after you run.</div>
     );
   }
 
   const cards = [
-    { label: "Avg Turnaround", value: summary.avg_turnaround_time },
-    { label: "Avg Waiting", value: summary.avg_waiting_time },
-    { label: "Avg Response", value: summary.avg_response_time },
-    { label: "CPU Util %", value: summary.cpu_utilization_percent },
+    { label: "Avg turnaround", value: summary.avg_turnaround_time },
+    { label: "Avg wait", value: summary.avg_waiting_time },
+    { label: "Avg response", value: summary.avg_response_time },
+    { label: "CPU busy %", value: summary.cpu_utilization_percent },
     { label: "Throughput", value: summary.throughput },
-    { label: "Context Switches", value: summary.total_context_switches },
+    { label: "Context switches", value: summary.total_context_switches },
     { label: "Boosts", value: summary.total_boosts },
-    { label: "Makespan", value: summary.makespan },
+    { label: "Total time", value: summary.makespan },
   ];
 
   return (
@@ -36,7 +36,7 @@ export function MetricsDashboard({ summary, processes }: Props) {
         ))}
       </div>
       <div className="glass-card overflow-x-auto p-4">
-        <h3 className="mb-2 text-xs font-semibold uppercase text-slate-400">Per-process metrics</h3>
+        <h3 className="mb-2 text-xs font-medium text-slate-400">Per process</h3>
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="text-slate-500">

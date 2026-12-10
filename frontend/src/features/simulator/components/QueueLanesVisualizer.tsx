@@ -28,7 +28,7 @@ export function QueueLanesVisualizer({ tick, numQueues }: Props) {
   if (!tick) {
     return (
       <div className="glass-card flex min-h-[220px] items-center justify-center text-slate-500">
-        Run a simulation to visualize queues
+        Hit Run to see the queues
       </div>
     );
   }
@@ -38,12 +38,12 @@ export function QueueLanesVisualizer({ tick, numQueues }: Props) {
   return (
     <div className="glass-card p-4">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-300">Queue Lanes</h2>
+        <h2 className="text-sm font-medium text-slate-200">Ready queues</h2>
         <span className="font-mono text-xs text-cyan-400">t = {tick.time}</span>
       </div>
       <div className="flex flex-col gap-3">
         {Array.from({ length: numQueues }, (_, level) => {
-          const label = level === numQueues - 1 ? `Q${level} · FCFS` : `Q${level}`;
+          const label = level === numQueues - 1 ? `Q${level} (no quantum)` : `Q${level}`;
           const waiting = tick.queues[String(level)] ?? [];
           return (
             <div key={level} className="rounded-xl border border-slate-700/40 bg-slate-950/50 p-3">
@@ -55,7 +55,7 @@ export function QueueLanesVisualizer({ tick, numQueues }: Props) {
                 {waiting.map((p) => (
                   <ProcessPill key={p.pid} pid={p.pid} level={level} layoutId={`process-${p.pid}`} />
                 ))}
-                {waiting.length === 0 && <span className="text-xs text-slate-600">empty</span>}
+                {waiting.length === 0 && <span className="text-xs text-slate-600">—</span>}
               </div>
             </div>
           );
@@ -63,7 +63,7 @@ export function QueueLanesVisualizer({ tick, numQueues }: Props) {
       </div>
       {runningPid && tick.running_process && (
         <p className="mt-3 text-xs text-slate-400">
-          Running <span className="text-emerald-400">{runningPid}</span> on Q{tick.running_process.queue_level}
+          CPU: <span className="text-emerald-400">{runningPid}</span> (queue {tick.running_process.queue_level})
         </p>
       )}
     </div>

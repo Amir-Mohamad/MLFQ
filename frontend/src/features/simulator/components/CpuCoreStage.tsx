@@ -19,7 +19,7 @@ export function CpuCoreStage({ running }: Props) {
 
   return (
     <div className="glass-card flex flex-col items-center justify-center p-6">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-300">CPU Core</h2>
+      <h2 className="mb-4 text-sm font-medium text-slate-200">CPU</h2>
       <div className="relative flex h-40 w-40 items-center justify-center">
         <motion.div
           className="absolute inset-0 rounded-full border-2 opacity-60"
@@ -35,7 +35,7 @@ export function CpuCoreStage({ running }: Props) {
             color: running ? color : "#64748b",
           }}
         >
-          {running ? running.pid : "IDLE"}
+          {running ? running.pid : "—"}
         </motion.div>
       </div>
       {running && (
@@ -55,7 +55,7 @@ export function CpuCoreStage({ running }: Props) {
               transition={{ duration: 0.2 }}
             />
           </div>
-          <p className="mt-2 text-center text-xs text-slate-500">Remaining burst: {running.remaining_burst}</p>
+          <p className="mt-2 text-center text-xs text-slate-500">Burst left: {running.remaining_burst}</p>
         </div>
       )}
     </div>

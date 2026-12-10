@@ -23,7 +23,7 @@ export function ConfigPanel({ config, onChange }: Props) {
 
   return (
     <div className="glass-card p-4">
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-slate-300">MLFQ Configuration</h2>
+      <h2 className="mb-3 text-sm font-medium text-slate-200">Scheduler settings</h2>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="text-xs text-slate-400">
           Queues (2–5)
@@ -40,7 +40,7 @@ export function ConfigPanel({ config, onChange }: Props) {
           </select>
         </label>
         <label className="text-xs text-slate-400">
-          Priority boost S
+          Boost interval (0 = off)
           <input
             type="number"
             min={0}
@@ -50,7 +50,7 @@ export function ConfigPanel({ config, onChange }: Props) {
           />
         </label>
         <label className="text-xs text-slate-400">
-          Context switch overhead
+          Context switch cost
           <select
             className="input-cell mt-1 w-full"
             value={config.context_switch_overhead}
