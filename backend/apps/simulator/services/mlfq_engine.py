@@ -213,6 +213,7 @@ def run_mlfq(
 
     while not all_done() and time < MAX_TICKS:
         events: list[dict[str, str]] = []
+        running_at_tick_start = running_pid
 
         # Arrivals (Rule 3)
         for pid in sorted(arrivals_by_time.get(time, []), key=lambda x: x):
@@ -241,21 +242,40 @@ def run_mlfq(
                     enqueue(running_pid, rp.queue_level, to_front=True)
                     running_pid = None
 
-        # Priority boost (Rule 5)
+        # Priority boost (Rule 5) — only arrived jobs; Q0 waiters ordered Q1 → Q2 → … → Q0
         if S > 0 and time > 0 and time % S == 0:
             total_boosts += 1
-            for pid, p in processes.items():
-                if p.completion_time is not None:
+            boosted_waiters: list[str] = []
+            for level in range(1, nq):
+                for pid in queues[level]:
+                    p = processes[pid]
+                    if p.arrival_time <= time and p.completion_time is None:
+                        boosted_waiters.append(pid)
+            for pid in queues[0]:
+                if pid == running_pid:
                     continue
-                remove_from_queues(pid)
+                p = processes[pid]
+                if p.arrival_time <= time and p.completion_time is None:
+                    boosted_waiters.append(pid)
+
+            for q in queues:
+                q.clear()
+
+            for pid, p in processes.items():
+                if p.completion_time is not None or p.arrival_time > time:
+                    continue
                 p.queue_level = 0
                 p.quantum_used = 0
                 p.boosts_count += 1
-                if pid != running_pid:
-                    enqueue(pid, 0)
+
+            queues[0] = boosted_waiters
+
             if running_pid is not None:
-                processes[running_pid].queue_level = 0
-                processes[running_pid].quantum_used = 0
+                rp = processes[running_pid]
+                if rp.arrival_time <= time and rp.completion_time is None:
+                    rp.queue_level = 0
+                    rp.quantum_used = 0
+
             events.append(
                 {
                     "badge": "Priority boost — all jobs moved to Q0",
@@ -288,10 +308,6 @@ def run_mlfq(
                 elif cp.queue_level == rp.queue_level and candidate != running_pid:
                     pass
 
-        running_snapshot = None
-        cs_this_tick = False
-        prev_running = running_pid
-
         if running_pid is None:
             candidate = select_pid()
             if candidate is not None:
@@ -302,12 +318,11 @@ def run_mlfq(
 
         if (
             config.context_switch_overhead == 1
-            and prev_running != running_pid
-            and (prev_running is not None or running_pid is not None)
+            and running_at_tick_start != running_pid
+            and (running_at_tick_start is not None or running_pid is not None)
             and time > 0
         ):
             context_switches += 1
-            cs_this_tick = True
             gantt_raw.append(
                 {
                     "pid": "CS",
@@ -331,6 +346,9 @@ def run_mlfq(
             if all_done() or time >= MAX_TICKS:
                 continue
             events = []
+
+        queues_for_snapshot = deepcopy(queues)
+        running_snapshot = None
 
         if running_pid is not None:
             p = processes[running_pid]
@@ -392,7 +410,7 @@ def run_mlfq(
             {
                 "time": time,
                 "running_process": running_snapshot,
-                "queues": _queues_snapshot(queues),
+                "queues": _queues_snapshot(queues_for_snapshot),
                 "completed_processes": list(completed),
                 "events": events,
             }
