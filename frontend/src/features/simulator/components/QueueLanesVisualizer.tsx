@@ -28,7 +28,7 @@ export function QueueLanesVisualizer({ tick, numQueues }: Props) {
   if (!tick) {
     return (
       <div className="glass-card flex min-h-[220px] items-center justify-center text-slate-500">
-        Hit Run to see the queues
+        Run first
       </div>
     );
   }

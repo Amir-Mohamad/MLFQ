@@ -1,144 +1,89 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, Download, GitCompare } from "lucide-react";
-import { compareAlgorithms, runSimulation } from "@/lib/api";
+import { runSimulation } from "@/lib/api";
 import { PresetSelector } from "@/features/presets/PresetSelector";
-import { ConfigPanel } from "@/features/simulator/components/ConfigPanel";
 import { ProcessTableEditor } from "@/features/simulator/components/ProcessTableEditor";
 import { QueueLanesVisualizer } from "@/features/simulator/components/QueueLanesVisualizer";
 import { CpuCoreStage } from "@/features/simulator/components/CpuCoreStage";
 import { PlaybackControls } from "@/features/simulator/components/PlaybackControls";
-import { RuleInspectorPanel } from "@/features/simulator/components/RuleInspectorPanel";
-import { GanttChartTimeline } from "@/features/simulator/components/GanttChartTimeline";
-import { MetricsDashboard } from "@/features/simulator/components/MetricsDashboard";
-import { ComparisonChart } from "@/features/comparison/ComparisonChart";
 import { DEFAULT_CONFIG, DEFAULT_PROCESSES } from "@/features/simulator/constants";
 import { useSimulationPlayer } from "@/features/simulator/hooks/useSimulationPlayer";
-import { downloadSimulationCsv, exportFullReport } from "@/features/simulator/utils/exportReport";
-import type { ComparisonResult, ProcessInput, SimulationResult, SimulatorConfig } from "@/features/simulator/types";
+import type { ProcessInput, SimulationResult } from "@/features/simulator/types";
 
 export default function HomePage() {
-  const [config, setConfig] = useState<SimulatorConfig>(DEFAULT_CONFIG);
   const [processes, setProcesses] = useState<ProcessInput[]>(DEFAULT_PROCESSES);
   const [result, setResult] = useState<SimulationResult | null>(null);
-  const [comparison, setComparison] = useState<ComparisonResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const player = useSimulationPlayer(result);
-  const maxTime = result?.summary_metrics.makespan ?? 0;
+  const events = player.currentTick?.events ?? [];
+  const eventText =
+    events.length > 0 ? events.map((e) => e.badge).join(" · ") : player.currentTick ? "—" : null;
 
   const handleRun = async () => {
     setLoading(true);
     setError(null);
     try {
-      const payload = {
-        config: {
-          ...config,
-          time_quantums: config.time_quantums?.map((q) => (q === undefined ? null : q)),
-        },
-        processes,
-      };
-      const sim = await runSimulation(payload);
+      const sim = await runSimulation({
+        config: DEFAULT_CONFIG,
+        processes: processes.map((p) => ({ ...p, initial_queue: 0 })),
+      });
       setResult(sim);
-      setComparison(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not run simulation");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCompare = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const payload = { config, processes };
-      const [sim, cmp] = await Promise.all([runSimulation(payload), compareAlgorithms(payload)]);
-      setResult(sim);
-      setComparison(cmp);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Compare request failed");
+      setError(e instanceof Error ? e.message : "Run failed");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8">
-      <header className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-slate-100 md:text-4xl">MLFQ scheduler</h1>
-        <p className="mt-2 text-sm text-slate-400">OS homework — watch processes move between queues</p>
+    <main className="mx-auto max-w-4xl px-4 py-8">
+      <header className="mb-6">
+        <h1 className="text-2xl font-bold text-slate-100">MLFQ scheduler</h1>
+        <p className="mt-1 text-sm text-slate-500">Edit processes, run, then step through time.</p>
       </header>
 
       {error && (
-        <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-950/30 px-4 py-2 text-sm text-rose-300">
+        <div className="mb-4 rounded-lg border border-rose-500/40 bg-rose-950/30 px-3 py-2 text-sm text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="mb-4 flex flex-wrap justify-center gap-3">
-        <button type="button" className="btn-primary gap-2" onClick={handleRun} disabled={loading}>
-          <Activity className="h-4 w-4" />
-          Run
+      <div className="mb-4 flex flex-wrap items-end gap-3">
+        <PresetSelector onLoad={(_c, p) => setProcesses(p)} />
+        <button type="button" className="btn-primary" onClick={handleRun} disabled={loading}>
+          {loading ? "Running…" : "Run"}
         </button>
-        <button type="button" className="btn-ghost gap-2" onClick={handleCompare} disabled={loading}>
-          <GitCompare className="h-4 w-4" />
-          Compare with FCFS / SJF / RR
-        </button>
-        {result && (
-          <>
-            <button type="button" className="btn-ghost gap-2" onClick={() => downloadSimulationCsv(result)}>
-              <Download className="h-4 w-4" />
-              CSV
-            </button>
-            <button type="button" className="btn-ghost gap-2" onClick={() => exportFullReport(result, comparison)}>
-              <Download className="h-4 w-4" />
-              JSON
-            </button>
-          </>
-        )}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-1">
-          <ConfigPanel config={config} onChange={setConfig} />
-          <PresetSelector
-            onLoad={(c, p) => {
-              setConfig(c);
-              setProcesses(p);
-            }}
-          />
-          <ProcessTableEditor processes={processes} numQueues={config.num_queues} onChange={setProcesses} />
+      <div className="space-y-4">
+        <ProcessTableEditor processes={processes} onChange={setProcesses} />
+
+        <PlaybackControls
+          tickIndex={player.tickIndex}
+          maxTick={player.maxTick}
+          playing={player.playing}
+          onPlayPause={() => player.setPlaying((v) => !v)}
+          onStepBack={player.stepBackward}
+          onStepForward={player.stepForward}
+          onReset={player.reset}
+          onScrub={player.setTickIndex}
+          disabled={!result}
+        />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <QueueLanesVisualizer tick={player.currentTick} numQueues={DEFAULT_CONFIG.num_queues} />
+          <CpuCoreStage running={player.currentTick?.running_process ?? null} />
         </div>
-        <div className="space-y-4 lg:col-span-2">
-          <PlaybackControls
-            tickIndex={player.tickIndex}
-            maxTick={player.maxTick}
-            playing={player.playing}
-            speed={player.speed}
-            onPlayPause={() => player.setPlaying((v) => !v)}
-            onStepBack={player.stepBackward}
-            onStepForward={player.stepForward}
-            onReset={player.reset}
-            onScrub={player.setTickIndex}
-            onSpeedChange={player.setSpeed}
-            disabled={!result}
-          />
-          <div className="grid gap-4 md:grid-cols-2">
-            <QueueLanesVisualizer tick={player.currentTick} numQueues={config.num_queues} />
-            <CpuCoreStage running={player.currentTick?.running_process ?? null} />
-          </div>
-          <RuleInspectorPanel events={player.currentTick?.events ?? []} time={player.currentTick?.time ?? null} />
-          <GanttChartTimeline
-            blocks={result?.gantt_blocks ?? []}
-            currentTime={player.currentTick?.time ?? 0}
-            maxTime={maxTime}
-          />
-          <MetricsDashboard summary={result?.summary_metrics ?? null} processes={result?.process_metrics ?? []} />
-          <ComparisonChart data={comparison} />
-        </div>
+
+        {eventText !== null && (
+          <p className="text-sm text-slate-400">
+            <span className="text-slate-500">t={player.currentTick?.time ?? 0}: </span>
+            {eventText}
+          </p>
+        )}
       </div>
     </main>
   );
